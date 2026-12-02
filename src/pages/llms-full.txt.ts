@@ -11,6 +11,7 @@ const list = (items: string[]) => items.map(i => `- ${i}`).join('\n');
 // Full site content in one Markdown document for AI assistants (https://llmstxt.org).
 export const GET: APIRoute = ({ site }) => {
   const contact = abs(site, ROUTES.contact);
+  const partners = abs(site, ROUTES.partners);
 
   const services = SERVICES.map(s => `### ${s.title}
 
@@ -51,6 +52,12 @@ ${SERVICE_GUIDE.map(g => `- ${g.title} (${g.when}): препоръка - ${g.rec
 ## Допълнителни опции
 
 ${list(EXTRAS.map(e => `${e.title}: ${e.desc}`))}
+
+## Партньори
+
+Страница: ${partners}
+
+Публично се показват само партньори и лога с потвърдено одобрение.
 
 ## Цени
 

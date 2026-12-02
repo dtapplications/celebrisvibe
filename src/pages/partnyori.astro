@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import PartnerCard from '../components/PartnerCard.astro';
+import { PARTNER_GROUPS, PARTNERS } from '../data/partners';
+
+const draftPreview = import.meta.env.DEV
+  && process.env.CV_PARTNERS_DRAFT_PREVIEW === '1'
+  && process.env.CV_E2E !== '1';
+const visiblePartners = draftPreview
+  ? PARTNERS
+  : PARTNERS.filter(partner => partner.active && partner.approved);
+const venuePartners = [
+  ...visiblePartners.filter(partner => partner.group === PARTNER_GROUPS.perlaHotels),
+  ...visiblePartners.filter(partner => partner.category === 'venues'),
+];
+const businessPartners = visiblePartners.filter(partner => partner.category === 'business');
+---
+<Base
+  title="Партньори"
+  description="Страница „Партньори“ на Celebris Vibe. Информацията и логата се публикуват след потвърждение от съответните организации."
+  og="partners"
+>
+  <section class="page-top">
+    <Eyebrow>Партньори</Eyebrow>
+    <h1 class="h1 title">Доверие, което говори само за себе си.</h1>
+    <p class="lead intro">Брандове, личности и локации, оставили своя отпечатък в нашето портфолио.</p>
+    {draftPreview && (
+      <p class="preview-notice" role="note">
+        Локална чернова за преглед. Партньорствата и логата не са потвърдени и не се показват в публичната версия.
+      </p>
+    )}
+  </section>
+
+  <section class="section partners">
+    {visiblePartners.length ? (
+      <>
+        {venuePartners.length > 0 && (
+          <section class="partner-section" aria-labelledby="venues-heading">
+            <div class="section-intro">
+              <span class="num">01</span>
+              <div>
+                <h2 class="display section-title" id="venues-heading">Хотели, ресторанти и локации за събития</h2>
+                <p class="section-desc">Места за срещи, празници и споделени моменти.</p>
+              </div>
+            </div>
+            <div class="partner-grid">
+              {venuePartners.map(partner => <PartnerCard partner={partner} draftPreview={draftPreview} />)}
+            </div>
+          </section>
+        )}
+
+        {businessPartners.length > 0 && (
+          <section class="partner-section" aria-labelledby="business-heading">
+            <div class="section-intro">
+              <span class="num">02</span>
+              <div>
+                <h2 class="display section-title" id="business-heading">Корпоративни и бизнес партньори</h2>
+                <p class="section-desc">Компании и организации от различни сфери.</p>
+              </div>
+            </div>
+            <div class="partner-grid">
+              {businessPartners.map(partner => <PartnerCard partner={partner} draftPreview={draftPreview} />)}
+            </div>
+          </section>
+        )}
+      </>
+    ) : (
+      <p class="empty-state">Потвърдените партньори ще бъдат представени тук след одобрение на участието и логата.</p>
+    )}
+  </section>
+</Base>
+
+<style>
+  .title { max-width: 1100px; margin-top: 24px; font-size: clamp(42px, 6.6vw, 88px); line-height: .98; }
+  .intro { max-width: 700px; margin-top: 24px; }
+  .preview-notice {
+    max-width: 800px; margin: 28px 0 0; padding: 14px 18px; border: 1px solid var(--edge);
+    border-radius: 14px; color: var(--muted); font-size: 14px; line-height: 1.5;
+  }
+  .partners { display: grid; gap: clamp(64px, 8vw, 112px); }
+  .partner-section { min-width: 0; }
+  .section-intro { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 28px; }
+  .section-intro .num { flex: none; font-size: 34px; }
+  .section-title { margin: 0; font-size: clamp(24px, 3vw, 36px); line-height: 1.15; }
+  .section-desc { margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .partner-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px;
+  }
+  .empty-state {
+    max-width: 760px; padding: clamp(28px, 5vw, 56px); border: 1px solid var(--line); border-radius: 24px;
+    color: var(--body); background: var(--card); font-size: clamp(18px, 2.4vw, 24px); line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .section-intro { gap: 12px; }
+    .section-intro .num { font-size: 27px; }
+    .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .partner-section { min-width: 0; }
+  }
+
+</style>

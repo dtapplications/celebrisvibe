@@ -47,6 +47,7 @@ With an empty `.env` the contact form logs to the browser console instead of sen
 | `/uslugi/` | Услуги | `src/pages/uslugi/index.astro` |
 | `/uslugi/dj-i-vodesht/`, `/uslugi/ozvuchavane/`, `/uslugi/osvetlenie/` | One page per service | `src/pages/uslugi/[slug].astro` + `src/data/services.ts` |
 | `/ceni/` | Цени (prices + calculator) | `src/pages/ceni.astro` |
+| `/partnyori/` | Партньори | `src/pages/partnyori.astro` + `src/data/partners.ts` |
 | `/kontakti/` | Контакти (date check + enquiry form) | `src/pages/kontakti.astro` |
 | `/poveritelnost/` | Privacy policy | `src/pages/poveritelnost.astro` |
 | `/qr/` | Printable QR card → `/kontakti/` | `src/pages/qr.astro` |

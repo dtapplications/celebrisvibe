@@ -9,6 +9,7 @@ export const GET: APIRoute = ({ site }) => {
     ROUTES.services,
     ...SERVICES.map(s => serviceUrl(s.slug)),
     ROUTES.prices,
+    ROUTES.partners,
     ROUTES.contact,
     ROUTES.privacy,
     '/qr/',

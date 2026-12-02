@@ -8,6 +8,7 @@ export const ROUTES = {
   home: '/',
   services: '/uslugi/',
   prices: '/ceni/',
+  partners: '/partnyori/',
   contact: '/kontakti/',
   privacy: '/poveritelnost/',
 } as const;
@@ -16,6 +17,7 @@ export const NAV: [string, string][] = [
   [ROUTES.home, 'Начало'],
   [ROUTES.services, 'Услуги'],
   [ROUTES.prices, 'Цени'],
+  [ROUTES.partners, 'Партньори'],
   [ROUTES.contact, 'Контакти'],
 ];
 

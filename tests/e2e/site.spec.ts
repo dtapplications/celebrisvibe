@@ -1,6 +1,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { test, expect, settle, checkedServices } from './fixtures';
 import { BOOKED_DATE, FREE_DATE, PAGES } from './env';
+import { PARTNERS } from '../../src/data/partners';
 
 const SITE = 'https://celebrisvibe.com';
 const isLive = () => test.info().project.name === 'live';
@@ -24,6 +25,19 @@ async function expectSeo(page: Page, request: APIRequestContext, path: string, o
 }
 
 test.describe('pages', () => {
+  test('business partners follow the requested display order', () => {
+    const businessPartnerIds = PARTNERS
+      .filter(partner => partner.category === 'business')
+      .map(partner => partner.id);
+    expect(businessPartnerIds).toEqual([
+      'metlife-bulgaria',
+      'green-master',
+      'colway-bulgaria',
+      'fun-sport',
+      'doctorem-global',
+    ]);
+  });
+
   for (const p of PAGES) {
     test(`${p.path} renders with SEO tags and loads every image`, async ({ page, request }) => {
       const res = await page.goto(p.path);
@@ -78,6 +92,15 @@ test.describe('pages', () => {
 
     const organization = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'][0];
     expect(organization.knowsAbout).toEqual(expect.arrayContaining(['караоке', 'фотокабина и фотобудка', 'специални ефекти за събития']));
+  });
+
+  test('unapproved partner logos and links stay hidden outside the local preview', async ({ page }) => {
+    await page.goto('/partnyori/');
+    await expect(page.locator('.partner-card')).toHaveCount(0);
+    await expect(page.getByText('Потвърдените партньори ще бъдат представени тук след одобрение на участието и логата.')).toBeVisible();
+
+    await page.goto('/partnyori/?preview=1');
+    await expect(page.locator('.partner-card')).toHaveCount(0);
   });
 
   test('footer links to the official social profiles', async ({ page }) => {
@@ -196,7 +219,7 @@ test.describe('cookie consent', () => {
 test.describe('navigation and theme', () => {
   test('header links open each page and mark it as current', async ({ page }) => {
     await page.goto('/');
-    for (const [label, path] of [['Услуги', '/uslugi/'], ['Цени', '/ceni/'], ['Контакти', '/kontakti/']]) {
+    for (const [label, path] of [['Услуги', '/uslugi/'], ['Цени', '/ceni/'], ['Партньори', '/partnyori/'], ['Контакти', '/kontakti/']]) {
       await page.locator('header nav').getByRole('link', { name: label }).click();
       await expect(page).toHaveURL(path);
       await expect(page.locator('header nav a[aria-current="page"]')).toHaveText(label);
