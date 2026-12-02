@@ -24,6 +24,7 @@ celebrisvibe/
 │   ├── data/
 │   │   ├── site.ts           most content: routes, nav, contacts, event types, prices, packages, extras, form options, calculator
 │   │   ├── services.ts       the three services (DJ и водещ, Озвучаване, Осветление)
+│   │   ├── partners.ts       partner listings, approval flags and local logo sources
 │   │   └── og.ts             headline + photo for each page's link-preview image
 │   ├── layouts/Base.astro    <html>, <head> (SEO, JSON-LD, theme), Header, <main>, Footer
 │   ├── lib/                  urls, photos, draft, datepicker, availability, og renderer
@@ -45,6 +46,7 @@ celebrisvibe/
 | `/uslugi/` | `src/pages/uslugi/index.astro` | Service index cards, per-service summaries, Occasions, Extras, guide, CTA |
 | `/uslugi/<slug>/` | `src/pages/uslugi/[slug].astro` | One page per entry in `SERVICES` (slugs `dj-i-vodesht`, `ozvuchavane`, `osvetlenie`) |
 | `/ceni/` | `src/pages/ceni.astro` | Hero + Estimator, Базови цени, factors, offer contents, packages, explanation, comparison, CTA |
+| `/partnyori/` | `src/pages/partnyori.astro` | Partner directory; records and approval flags in `src/data/partners.ts` |
 | `/kontakti/` | `src/pages/kontakti.astro` | Date checker, contact details, ContactForm |
 | `/poveritelnost/` | `src/pages/poveritelnost.astro` | Privacy policy (legal text — changes need client approval) |
 | `/qr/` | `src/pages/qr.astro` | Standalone printable QR card pointing to `/kontakti/` (does not use Base layout) |
@@ -107,6 +109,8 @@ Base also: loads fonts (Jost body, Onest headings) and `global.css`, sets the sa
 `src/data/services.ts` — `SERVICES: Service[]` and `serviceUrl(slug)`. Fields: `slug`, `title`, `seoTitle` (page `<title>` and preview headline), `description` (intro on the service page + meta description), `summary` (text on /uslugi/), `intro` (one-liner in the home showcase), `photo`, `quote`, `formServices` (pre-ticked in the form), `includes`, `fits`, `highlights[]` (`title`, `photo`, `occasions`, `desc` = home showcase text, optional `pageDesc` = text on the service page).
 
 `src/data/og.ts` — `OG_PAGES` (key → eyebrow, title, photo), `ogPath()`, `OG_WIDTH/HEIGHT`. Services get an entry automatically.
+
+`src/data/partners.ts` — `PARTNERS` and `PARTNER_GROUPS`. Public cards require both `approved` and `active`; set `CV_PARTNERS_DRAFT_PREVIEW=1` when starting the Astro dev server to review unapproved records locally. E2E and production builds keep the draft hidden.
 
 ## Components (`src/components`)
 

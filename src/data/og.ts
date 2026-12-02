@@ -9,6 +9,7 @@ export const OG_PAGES: Record<string, OgPage> = {
   home: { eyebrow: 'DJ · Водещ · Озвучаване · Осветление', title: 'Създаваме настроение. Празнуваме живота.', photo: 'hero' },
   services: { eyebrow: 'Услуги', title: 'Всичко необходимо за правилната атмосфера.', photo: 'dj-crowd' },
   prices: { eyebrow: 'Цени', title: 'Ясна оферта. Без изненади.', photo: 'light-finale' },
+  partners: { eyebrow: 'Партньори', title: 'Хората и местата зад хубавите събития.', photo: 'dj-crowd' },
   contact: { eyebrow: 'Контакти', title: 'Провери свободна дата.', photo: 'dj-mic' },
   privacy: { eyebrow: 'Поверителност', title: 'Политика за поверителност', photo: 'sound-background' },
   qr: { eyebrow: 'Контакти', title: 'Планирай събитието си с нас', photo: 'extra-effects' },

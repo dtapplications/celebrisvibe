@@ -1,0 +1,53 @@
+---
+import type { Partner } from '../data/partners';
+
+interface Props {
+  partner: Partner;
+  draftPreview?: boolean;
+}
+
+const { partner, draftPreview = false } = Astro.props;
+---
+<a
+  class="partner-card"
+  href={partner.website}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`Посети официалния сайт или профил на ${partner.name} (отваря се в нов раздел)`}
+>
+  <span class="logo-frame">
+    {partner.logo
+      ? <img src={partner.logo} alt={`Официално лого на ${partner.name}`} loading="lazy" decoding="async" />
+      : <span class="wordmark">{partner.name}</span>}
+  </span>
+  <span class="partner-name">{partner.name}</span>
+  {draftPreview && !partner.logo && <span class="logo-note">Очаква се лого от партньора</span>}
+</a>
+
+<style>
+  .partner-card {
+    min-width: 0; min-height: 208px; padding: 20px; border: 1px solid var(--line); border-radius: 22px;
+    background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; text-align: center; transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
+  }
+  .partner-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+  .partner-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .logo-frame {
+    width: 100%; height: 100px; display: flex; align-items: center; justify-content: center;
+  }
+  .logo-frame img {
+    display: block; max-width: min(100%, 220px); max-height: 86px; object-fit: contain;
+    filter: grayscale(1); opacity: .78; transition: filter 240ms ease, opacity 240ms ease;
+  }
+  :global(:root:not([data-theme='light'])) .logo-frame img { filter: grayscale(1) invert(1); }
+  :global([data-theme='light']) .logo-frame img[src*='fun-sport.webp'],
+  :global([data-theme='light']) .logo-frame img[src*='perla-sun.webp'] { filter: grayscale(1) invert(1); }
+  .partner-card:hover .logo-frame img { filter: grayscale(0); opacity: 1; }
+  .wordmark { max-width: 100%; font-family: var(--font-display); font-weight: 600; font-size: clamp(17px, 2vw, 22px); line-height: 1.15; color: var(--ink); }
+  .partner-name { font-size: 15px; line-height: 1.35; color: var(--body); }
+  .logo-note { font-size: 12px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .partner-card, .logo-frame img { transition: none; }
+  }
+</style>

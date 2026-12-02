@@ -25,6 +25,7 @@ export const PAGES = [
   { path: '/uslugi/ozvuchavane/', h1: 'Озвучаване', og: 'ozvuchavane' },
   { path: '/uslugi/osvetlenie/', h1: 'Осветление', og: 'osvetlenie' },
   { path: '/ceni/', h1: 'Ясна оферта.', og: 'prices' },
+  { path: '/partnyori/', h1: 'Доверие, което говори само за себе си.', og: 'partners' },
   { path: '/kontakti/', h1: 'Провери свободна дата.', og: 'contact' },
   { path: '/poveritelnost/', h1: 'Политика за поверителност', og: 'privacy' },
 ];
