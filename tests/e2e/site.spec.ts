@@ -35,6 +35,7 @@ test.describe('pages', () => {
       'colway-bulgaria',
       'fun-sport',
       'doctorem-global',
+      'soroptimist-sv-ivan-rilski',
     ]);
   });
 
@@ -94,13 +95,15 @@ test.describe('pages', () => {
     expect(organization.knowsAbout).toEqual(expect.arrayContaining(['караоке', 'фотокабина и фотобудка', 'специални ефекти за събития']));
   });
 
-  test('unapproved partner logos and links stay hidden outside the local preview', async ({ page }) => {
+  test('approved partner logos and links are visible outside the local preview', async ({ page }) => {
+    const approvedPartners = PARTNERS.filter(partner => partner.approved && partner.active);
+
     await page.goto('/partnyori/');
-    await expect(page.locator('.partner-card')).toHaveCount(0);
-    await expect(page.getByText('Потвърдените партньори ще бъдат представени тук след одобрение на участието и логата.')).toBeVisible();
+    await expect(page.locator('.partner-card')).toHaveCount(approvedPartners.length);
+    await expect(page.locator('.empty-state')).toHaveCount(0);
 
     await page.goto('/partnyori/?preview=1');
-    await expect(page.locator('.partner-card')).toHaveCount(0);
+    await expect(page.locator('.partner-card')).toHaveCount(approvedPartners.length);
   });
 
   test('footer links to the official social profiles', async ({ page }) => {
