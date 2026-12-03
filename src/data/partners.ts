@@ -223,7 +223,7 @@ export const PARTNERS: Partner[] = [
     website: 'https://soroptimistbulgaria.org/klubove/klub-sveti-ivan-rilski/',
     logo: '/images/partners/soroptimist-sv-ivan-rilski.webp',
     logoSource: 'https://soroptimistbulgaria.org/wp-content/uploads/elementor/thumbs/soroptimist_logo_blue-q5a5ar3izrmpadhqupkw8m7kxpu0x4zp9mqd2n3ze0.png',
-    approved: false,
-    active: false,
+    approved: true,
+    active: true,
   },
 ];
