@@ -101,6 +101,12 @@ test.describe('pages', () => {
     await page.goto('/partnyori/');
     await expect(page.locator('.partner-card')).toHaveCount(approvedPartners.length);
     await expect(page.locator('.empty-state')).toHaveCount(0);
+    const soroptimistLink = page.getByRole('link', { name: /Сороптимист/ });
+    await expect(soroptimistLink).toBeVisible();
+    await expect(soroptimistLink).toHaveAttribute(
+      'href',
+      'https://soroptimistbulgaria.org/klubove/klub-sveti-ivan-rilski/',
+    );
 
     await page.goto('/partnyori/?preview=1');
     await expect(page.locator('.partner-card')).toHaveCount(approvedPartners.length);
