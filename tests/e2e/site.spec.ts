@@ -168,6 +168,75 @@ test.describe('pages', () => {
   });
 });
 
+test.describe('spin to win demo', () => {
+  test('shows equal-size vinyl sectors, a tonearm and a color key without the odds panel', async ({ page }) => {
+    await page.goto('/360-prototype/spin/');
+    const sectors = page.locator('.prize-segment');
+    await expect(sectors).toHaveCount(13);
+    const sweepAngles = await sectors.evaluateAll(elements => elements.map(element => element.getAttribute('data-sweep')));
+    expect(new Set(sweepAngles).size).toBe(1);
+    await expect(page.locator('.tonearm')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Към сайта' })).toHaveAttribute('href', '/');
+    const colorKey = page.locator('.color-key');
+    await expect(colorKey.locator('.color-key-item')).toHaveCount(5);
+    await expect(colorKey).toContainText('Фотобудка');
+    await expect(colorKey).toContainText('Голяма награда');
+    await expect(page.locator('.odds')).toHaveCount(0);
+  });
+
+  test('sends the prize registration through mocked Web3Forms and resets for the next participant', async ({ page, sent }) => {
+    const externalRequests: string[] = [];
+    page.on('request', request => {
+      if (!request.isNavigationRequest()
+        && !['localhost', '127.0.0.1', 'api.web3forms.com'].includes(new URL(request.url()).hostname)) {
+        externalRequests.push(request.url());
+      }
+    });
+
+    await page.goto('/360-prototype/spin/');
+    await expect(page.locator('h1')).toContainText('Последвай');
+    await expect(page.locator('.demo-banner')).toContainText('участието се изпраща по имейл');
+    const spinButton = page.locator('#spin-button');
+    await expect(spinButton).toBeDisabled();
+    await page.locator('#follow-confirm').check();
+    await expect(spinButton).toBeEnabled();
+
+    await spinButton.click();
+    await expect(spinButton).toBeDisabled();
+    await expect(page.locator('#result-panel')).toBeVisible({ timeout: 7000 });
+    await expect(spinButton).toContainText('ГОТОВО');
+    await expect(page.locator('#result-service')).not.toBeEmpty();
+    await expect(page.locator('#result-discount')).toHaveText(/^(5|10|15|50)%$/);
+    await expect(page.locator('#voucher-code')).toHaveText(/^CV(5|10|15|50)-\d{6}$/);
+    await expect(page.locator('#claim-form')).toBeVisible();
+
+    await page.getByLabel('Име', { exact: true }).fill('Иван');
+    await page.getByLabel('Фамилия', { exact: true }).fill('Петров');
+    await page.getByLabel('Имейл', { exact: true }).fill('ivan@example.com');
+    await page.locator('[name="consent"]').check();
+    await page.getByRole('button', { name: /Запази ваучера/ }).click();
+    await expect(page.locator('#submission-status')).toContainText('изпратено успешно');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      access_key: 'test-key',
+      from_name: 'Celebris Vibe - Spin to Win',
+      'Тип': 'Spin to Win',
+      'Име': 'Иван',
+      'Фамилия': 'Петров',
+      email: 'ivan@example.com',
+      'Отстъпка': await page.locator('#result-discount').innerText(),
+      'Код за участие': await page.locator('#voucher-code').innerText(),
+      'Съгласие за обработка': 'Да',
+    });
+    await expect(page.getByRole('button', { name: /Запази ваучера/ })).toBeDisabled();
+    await page.getByRole('button', { name: /следващ участник/ }).click();
+    await expect(page.locator('#result-panel')).toBeHidden();
+    await expect(page.locator('#follow-confirm')).not.toBeChecked();
+    await expect(spinButton).toBeDisabled();
+    expect(externalRequests).toEqual([]);
+  });
+});
+
 test.describe('cookie consent', () => {
   test('loads Google Tag Manager only after consent and revokes analytics consent', async ({ page }) => {
     const tagManagerScript = 'https://www.googletagmanager.com/gtm.js?id=GTM-55HHXXWL';

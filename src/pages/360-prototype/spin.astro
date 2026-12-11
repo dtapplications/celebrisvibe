@@ -1,0 +1,492 @@
+---
+import SeoMeta from '../../components/SeoMeta.astro';
+import { SOCIAL, ROUTES } from '../../data/site';
+import { href } from '../../lib/urls';
+import '@fontsource/jost/300.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/500.css';
+import '@fontsource/onest/600.css';
+
+const web3FormsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const isLocalPreview = !web3FormsKey;
+
+const services = [
+  { id: 'dj', label: 'DJ', shortLabel: 'DJ', color: '#b28a50' },
+  { id: 'photobooth', label: 'Фотобудка', shortLabel: 'ФОТО', color: '#94745f' },
+  { id: 'lighting', label: 'Осветление', shortLabel: 'СВЕТ', color: '#78817c' },
+  { id: 'platform', label: '360 платформа', shortLabel: '360', color: '#7c7188' },
+];
+
+const wheelOptions = [
+  { id: 'dj-10', service: services[0].label, shortService: services[0].shortLabel, percent: 10, weight: 200_000, color: services[0].color },
+  { id: 'photobooth-5', service: services[1].label, shortService: services[1].shortLabel, percent: 5, weight: 37_500, color: services[1].color },
+  { id: 'lighting-10', service: services[2].label, shortService: services[2].shortLabel, percent: 10, weight: 200_000, color: services[2].color },
+  { id: 'platform-15', service: services[3].label, shortService: services[3].shortLabel, percent: 15, weight: 12_250, color: services[3].color },
+  { id: 'dj-5', service: services[0].label, shortService: services[0].shortLabel, percent: 5, weight: 37_500, color: services[0].color },
+  { id: 'photobooth-10', service: services[1].label, shortService: services[1].shortLabel, percent: 10, weight: 200_000, color: services[1].color },
+  { id: 'lighting-15', service: services[2].label, shortService: services[2].shortLabel, percent: 15, weight: 12_250, color: services[2].color },
+  { id: 'platform-10', service: services[3].label, shortService: services[3].shortLabel, percent: 10, weight: 200_000, color: services[3].color },
+  { id: 'dj-15', service: services[0].label, shortService: services[0].shortLabel, percent: 15, weight: 12_250, color: services[0].color },
+  { id: 'photobooth-15', service: services[1].label, shortService: services[1].shortLabel, percent: 15, weight: 12_250, color: services[1].color },
+  { id: 'lighting-5', service: services[2].label, shortService: services[2].shortLabel, percent: 5, weight: 37_500, color: services[2].color },
+  { id: 'platform-5', service: services[3].label, shortService: services[3].shortLabel, percent: 5, weight: 37_500, color: services[3].color },
+  { id: 'grand-prize', service: 'Услуга по избор', shortService: 'БОНУС', percent: 50, weight: 1_000, color: '#d5b875', grandPrize: true },
+];
+
+const sectorSweep = 360 / wheelOptions.length;
+const point = (radius: number, degrees: number) => {
+  const radians = degrees * Math.PI / 180;
+  return { x: 200 + radius * Math.cos(radians), y: 200 + radius * Math.sin(radians) };
+};
+
+const wheelSegments = wheelOptions.map((option, index) => {
+  const start = -90 + sectorSweep * index;
+  const end = start + sectorSweep;
+  const outerStart = point(188, start);
+  const outerEnd = point(188, end);
+  const innerEnd = point(83, end);
+  const innerStart = point(83, start);
+  const mid = start + sectorSweep / 2;
+  const labelPoint = point(135, mid);
+  const label = option.grandPrize
+    ? `${option.percent}% ${option.shortService}`
+    : `${option.shortService} ${option.percent}%`;
+  let textAngle = mid + 90;
+  if (textAngle > 90 && textAngle < 270) textAngle += 180;
+  return {
+    ...option,
+    index,
+    sweep: sectorSweep,
+    path: `M ${outerStart.x} ${outerStart.y} A 188 188 0 0 1 ${outerEnd.x} ${outerEnd.y} L ${innerEnd.x} ${innerEnd.y} A 83 83 0 0 0 ${innerStart.x} ${innerStart.y} Z`,
+    label,
+    labelX: labelPoint.x,
+    labelY: labelPoint.y,
+    labelTransform: `rotate(${textAngle} ${labelPoint.x} ${labelPoint.y})`,
+  };
+});
+
+const serializedOptions = JSON.stringify(wheelOptions.map(({ id, service, percent, weight, color, grandPrize }) => ({
+  id, service, percent, weight, color, grandPrize: grandPrize ?? false,
+})));
+---
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <SeoMeta title="Завърти за награда" description="Завърти грамофонната плоча на Celebris Vibe и спечели отстъпка за следващото си събитие." og="home" noindex />
+</head>
+<body>
+  <div class="demo-banner"><span></span>{isLocalPreview ? 'ЛОКАЛЕН ПРЕГЛЕД · изпращането на участия не е активно' : 'ПРОМО НА CELEBRIS VIBE · участието се изпраща по имейл'}</div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Celebris Vibe — начална страница">
+      <img src="/assets/celebris-logo-dark.png" alt="Celebris Vibe" />
+    </a>
+    <a class="back-link" href="/">Към сайта <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">CELEBRIS VIBE · ЗАВЪРТИ НА ТАБЛЕТА</p>
+      <h1>Последвай.<br />Завърти.<br /><span>Спечели.</span></h1>
+      <p class="intro-copy">Последвай Celebris Vibe в Instagram и завърти тук на таблета. Спечели отстъпка за следващото си събитие.</p>
+      <div class="social-links">
+        <a href={SOCIAL.instagram} target="_blank" rel="noreferrer"><span class="social-icon">ig</span> Последвай Celebris Vibe в Instagram <span aria-hidden="true">↗</span></a>
+      </div>
+      <label class="follow-check">
+        <input id="follow-confirm" type="checkbox" />
+        <span>Последвах Celebris Vibe в Instagram</span>
+      </label>
+      <p class="follow-note">Не е нужно да влизаш в Instagram на общия таблет — потвърждението е на участника.</p>
+    </section>
+
+    <section class="game-card" aria-labelledby="wheel-title">
+      <div class="card-top">
+        <div>
+          <p class="eyebrow">ЕДНО ЗАВЪРТАНЕ · ЕДНА НАГРАДА</p>
+          <h2 id="wheel-title">Завърти грамофонната плоча</h2>
+        </div>
+        <span class="live-pill"><i></i> РЕЖИМ ЗА ТАБЛЕТ</span>
+      </div>
+
+      <div id="turntable" class="turntable">
+        <div class="turntable-brand">CELEBRIS VIBE <span>VINYL EDITION</span></div>
+        <div class="wheel-stage">
+          <svg
+            id="wheel"
+            class="record"
+            viewBox="0 0 400 400"
+            role="img"
+            aria-label="Винилова плоча с еднакви цветни сектори за различни услуги и отстъпки"
+            data-options={serializedOptions}
+          >
+            <circle cx="200" cy="200" r="196" fill="#c6a665" />
+            <circle cx="200" cy="200" r="190" fill="#111214" />
+            {wheelSegments.map(segment => (
+              <path
+                class="prize-segment"
+                d={segment.path}
+                fill={segment.color}
+                stroke="#151617"
+                stroke-width="1.5"
+                data-index={segment.index}
+                data-sweep={segment.sweep.toFixed(5)}
+                aria-label={`${segment.service} ${segment.percent}%`}
+              />
+            ))}
+            {wheelSegments.map(segment => (
+              <text
+                x={segment.labelX}
+                y={segment.labelY}
+                transform={segment.labelTransform}
+                text-anchor="middle"
+                dominant-baseline="middle"
+                class={segment.grandPrize ? 'segment-label segment-label-bonus' : 'segment-label'}
+              >{segment.label}</text>
+            ))}
+            <circle cx="200" cy="200" r="80" fill="#191a1b" />
+            <circle cx="200" cy="200" r="75" fill="#e7dfca" />
+            <circle cx="200" cy="200" r="72" fill="none" stroke="#b99a61" stroke-width="1.5" />
+            <image href="/assets/celebris-logo-dark.svg" x="171" y="158" width="58" height="84" preserveAspectRatio="xMidYMid meet" />
+            <circle cx="200" cy="200" r="4" fill="#bf9d5d" />
+            <circle cx="200" cy="200" r="92" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width=".7" />
+            <circle cx="200" cy="200" r="105" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width=".7" />
+            <circle cx="200" cy="200" r="115" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width=".7" />
+            <circle cx="200" cy="200" r="188" fill="none" stroke="#f4e3bf" stroke-opacity=".58" stroke-width="1" />
+          </svg>
+        </div>
+        <svg class="tonearm" viewBox="0 0 400 400" aria-hidden="true">
+          <g class="tonearm-arm">
+            <circle cx="358" cy="42" r="19" fill="#26231d" stroke="#c6a66f" stroke-width="4" />
+            <circle cx="358" cy="42" r="8" fill="#d8c190" />
+            <path d="M 350 50 L 328 72 L 311 89" fill="none" stroke="#27251f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 350 50 L 328 72 L 311 89" fill="none" stroke="#c8aa70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="303" y="82" width="19" height="12" rx="4" fill="#332d21" stroke="#dfc48d" stroke-width="2" transform="rotate(-45 312.5 88)" />
+            <path d="M 307 92 L 306 95" stroke="#f4e8cc" stroke-width="2" stroke-linecap="round" />
+            <circle cx="306" cy="95" r="3" fill="#f4e8cc" />
+          </g>
+        </svg>
+        <div class="turntable-speed"><i></i> 33⅓ RPM</div>
+      </div>
+
+      <div class="color-key" aria-label="Цветове на секторите">
+        {services.map(service => (
+          <span class="color-key-item"><i style={`--service-color:${service.color}`}></i>{service.label}</span>
+        ))}
+        <span class="color-key-item bonus-key"><i></i>Голяма награда</span>
+      </div>
+
+      <div class="spin-controls">
+        <p>Цветът показва услугата. Секторите са равни по размер, а наградата се определя от правилата на промоцията.</p>
+        <button id="spin-button" class="button button-gold" type="button" disabled><span class="play-icon">▶</span> ЗАВЪРТИ ЗА ОТСТЪПКА</button>
+      </div>
+
+      <section id="result-panel" class="result-panel" aria-live="polite" hidden>
+        <p class="result-kicker">ТВОЯТА НАГРАДА</p>
+        <p id="result-service" class="result-service"></p>
+        <strong id="result-discount" class="result-discount"></strong>
+        <p id="result-copy" class="result-copy"></p>
+        <div id="voucher-code-row" class="voucher-code-row" hidden>
+          <span>Код за показване при запитване</span>
+          <code id="voucher-code"></code>
+        </div>
+
+        <form id="claim-form" class="claim-form">
+          <div class="form-heading">
+            <span class="step-number">02</span>
+            <div><strong>Запази своя ваучер</strong><small>Име, фамилия и имейл</small></div>
+          </div>
+          <div class="name-row">
+            <label>Име<input name="firstName" autocomplete="given-name" maxlength="60" placeholder="Име" required /></label>
+            <label>Фамилия<input name="lastName" autocomplete="family-name" maxlength="80" placeholder="Фамилия" required /></label>
+          </div>
+          <label>Имейл<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required /></label>
+          <label id="service-choice-wrap" hidden>Избери услуга за голямата награда
+            <select name="chosenService">
+              {services.map(service => <option value={service.id}>{service.label}</option>)}
+            </select>
+          </label>
+          <label class="data-consent">
+            <input name="consent" type="checkbox" required />
+            <span>Съгласен/на съм името, фамилията, имейлът, наградата, кодът за участие и потвърждението за Instagram да бъдат изпратени до Celebris Vibe според <a href={href(ROUTES.privacy)} target="_blank" rel="noreferrer">Политиката за поверителност</a>.</span>
+          </label>
+          <button class="button button-light" type="submit">Запази ваучера <span aria-hidden="true">→</span></button>
+          <p class="local-note">Участието се изпраща по имейл до екипа чрез Web3Forms; не се записва в Google Sheets.</p>
+          <p id="submission-status" class="submission-status" role="alert" hidden></p>
+        </form>
+        <button id="next-player-button" class="button next-player-button" type="button" hidden>Готово — следващ участник <span aria-hidden="true">→</span></button>
+      </section>
+
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Celebris Vibe</span>
+    <span>Creating Vibes, Celebrating Life.</span>
+  </footer>
+
+  <script>
+    const wheel = document.querySelector<SVGSVGElement>('#wheel');
+    const turntable = document.querySelector<HTMLElement>('#turntable');
+    const followCheckbox = document.querySelector<HTMLInputElement>('#follow-confirm');
+    const spinButton = document.querySelector<HTMLButtonElement>('#spin-button');
+    const resultPanel = document.querySelector<HTMLElement>('#result-panel');
+    const resultService = document.querySelector<HTMLElement>('#result-service');
+    const resultDiscount = document.querySelector<HTMLElement>('#result-discount');
+    const resultCopy = document.querySelector<HTMLElement>('#result-copy');
+    const voucherCodeRow = document.querySelector<HTMLElement>('#voucher-code-row');
+    const voucherCode = document.querySelector<HTMLElement>('#voucher-code');
+    const serviceChoiceWrap = document.querySelector<HTMLLabelElement>('#service-choice-wrap');
+    const serviceChoice = document.querySelector<HTMLSelectElement>('[name="chosenService"]');
+    const nextPlayerButton = document.querySelector<HTMLButtonElement>('#next-player-button');
+    const claimForm = document.querySelector<HTMLFormElement>('#claim-form');
+    const submissionStatus = document.querySelector<HTMLElement>('#submission-status');
+    const submitButton = claimForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+    let hasSpun = false;
+    let sending = false;
+    let submitted = false;
+
+    const outcomes: Array<{
+      id: string;
+      service: string;
+      percent: number;
+      weight: number;
+      color: string;
+      grandPrize: boolean;
+    }> = JSON.parse(wheel?.dataset.options ?? '[]');
+    const total = outcomes.reduce((sum, outcome) => sum + outcome.weight, 0);
+
+    function secureRandom(max: number): number {
+      const range = Math.floor(0x100000000 / max) * max;
+      const value = new Uint32Array(1);
+      do {
+        crypto.getRandomValues(value);
+      } while (value[0] >= range);
+      return value[0] % max;
+    }
+
+    function chooseOutcome() {
+      const roll = secureRandom(total);
+      let before = 0;
+      const selected = outcomes.find(outcome => {
+        const selected = roll < before + outcome.weight;
+        before += outcome.weight;
+        return selected;
+      });
+      if (!selected) throw new Error('No wheel outcome matched the draw.');
+      const index = outcomes.findIndex(outcome => outcome.id === selected.id);
+      if (index < 0) throw new Error('The selected outcome has no matching wheel sector.');
+      return { ...selected, index };
+    }
+
+    let selectedOutcome: ReturnType<typeof chooseOutcome> | null = null;
+
+    followCheckbox?.addEventListener('change', () => {
+      if (spinButton) spinButton.disabled = !followCheckbox.checked || hasSpun;
+    });
+
+    spinButton?.addEventListener('click', () => {
+      if (hasSpun || !followCheckbox?.checked || !wheel) return;
+      hasSpun = true;
+      const outcome = chooseOutcome();
+      selectedOutcome = outcome;
+      spinButton.disabled = true;
+      spinButton.innerHTML = '<span class="play-icon">●</span> ВЪРТИ СЕ…';
+
+      const selectedCenter = (outcome.index + 0.5) / outcomes.length * 360;
+      const turns = 6 + secureRandom(3);
+      wheel.style.transform = `rotate(${turns * 360 + 45 - selectedCenter}deg)`;
+      turntable?.classList.add('is-playing');
+
+      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 5100;
+      window.setTimeout(() => {
+        if (spinButton) spinButton.innerHTML = '<span class="play-icon">✓</span> ГОТОВО';
+        if (resultService) resultService.textContent = outcome.service;
+        if (resultDiscount) resultDiscount.textContent = `${outcome.percent}%`;
+        if (resultCopy) resultCopy.textContent = outcome.grandPrize
+          ? 'Голямата награда! Отстъпката важи за една услуга по избор.'
+          : `Отстъпка за ${outcome.service.toLocaleLowerCase('bg-BG')}.`;
+        if (voucherCode) voucherCode.textContent = `CV${outcome.percent}-${100000 + secureRandom(900000)}`;
+        if (voucherCodeRow) voucherCodeRow.hidden = false;
+        if (serviceChoiceWrap) serviceChoiceWrap.hidden = !outcome.grandPrize;
+        if (serviceChoice) serviceChoice.required = outcome.grandPrize;
+        if (resultPanel) {
+          resultPanel.hidden = false;
+          resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, duration);
+    });
+
+    claimForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!claimForm.reportValidity() || !submissionStatus || !submitButton || sending || submitted || !selectedOutcome) return;
+      if (!WEB3FORMS_KEY) {
+        submissionStatus.textContent = 'Изпращането не е конфигурирано в този преглед. Данните не са изпратени.';
+        submissionStatus.hidden = false;
+        return;
+      }
+
+      const formData = new FormData(claimForm);
+      const value = (name: string) => String(formData.get(name) ?? '').trim();
+      const chosenService = selectedOutcome.grandPrize
+        ? serviceChoice?.selectedOptions[0]?.textContent?.trim() ?? ''
+        : selectedOutcome.service;
+      const fields = {
+        subject: `Spin to Win: ${selectedOutcome.percent}% - ${chosenService}`,
+        'Тип': 'Spin to Win',
+        'Име': value('firstName'),
+        'Фамилия': value('lastName'),
+        email: value('email'),
+        'Услуга': chosenService,
+        'Отстъпка': `${selectedOutcome.percent}%`,
+        'Код за участие': voucherCode?.textContent?.trim() ?? '',
+        'Потвърждение за Instagram': followCheckbox?.checked ? 'Да, потвърдено от участника' : 'Не',
+        'Съгласие за обработка': 'Да',
+      };
+
+      sending = true;
+      submitButton.disabled = true;
+      const originalLabel = submitButton.textContent;
+      submitButton.textContent = 'Изпращане…';
+      submissionStatus.hidden = true;
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: WEB3FORMS_KEY, from_name: 'Celebris Vibe - Spin to Win', ...fields }),
+        });
+        const result = await response.json().catch((): { success?: boolean } | null => null);
+        if (!response.ok || result?.success !== true) throw new Error('Web3Forms did not accept the participation.');
+        submitted = true;
+        submissionStatus.textContent = 'Участието е изпратено успешно до екипа на Celebris Vibe.';
+        submissionStatus.hidden = false;
+        if (nextPlayerButton) nextPlayerButton.hidden = false;
+      } catch {
+        submissionStatus.textContent = 'Не успяхме да изпратим участието. Провери интернет връзката и опитай отново.';
+        submissionStatus.hidden = false;
+      } finally {
+        sending = false;
+        submitButton.disabled = submitted;
+        submitButton.textContent = originalLabel;
+      }
+    });
+
+    nextPlayerButton?.addEventListener('click', () => {
+      if (!wheel || !claimForm || !followCheckbox || !spinButton || !resultPanel || !submissionStatus || !submitButton || !voucherCodeRow || !serviceChoiceWrap || !serviceChoice) return;
+      claimForm.reset();
+      submitButton.disabled = false;
+      followCheckbox.checked = false;
+      spinButton.disabled = true;
+      spinButton.innerHTML = '<span class="play-icon">▶</span> ЗАВЪРТИ ЗА ОТСТЪПКА';
+      hasSpun = false;
+      submitted = false;
+      selectedOutcome = null;
+      resultPanel.hidden = true;
+      submissionStatus.hidden = true;
+      voucherCodeRow.hidden = true;
+      serviceChoiceWrap.hidden = true;
+      serviceChoice.required = false;
+      nextPlayerButton.hidden = true;
+      turntable?.classList.remove('is-playing');
+      wheel.style.transition = 'none';
+      wheel.style.transform = 'rotate(0deg)';
+      void wheel.getBoundingClientRect();
+      wheel.style.transition = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
+
+<style>
+  :global(*) { box-sizing:border-box; }
+  :global(body) { margin:0; min-height:100vh; background:#111214; color:#f7f5ef; font-family:'Jost',sans-serif; }
+  :global(body::before) { content:""; position:fixed; z-index:-1; inset:0; background:radial-gradient(ellipse at 78% 15%,#4b392022,transparent 36%),radial-gradient(ellipse at 10% 80%,#34302a18,transparent 40%); }
+  .demo-banner { min-height:32px; display:flex; align-items:center; justify-content:center; gap:9px; padding:6px 16px; background:#28251f; color:#d5c6a9; text-align:center; font-size:11px; letter-spacing:.04em; }
+  .demo-banner span, .live-pill i { width:7px; height:7px; border-radius:50%; background:#d3ad6c; display:inline-block; }
+  .topbar { height:76px; max-width:1240px; margin:auto; padding:0 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff12; }
+  .brand img { width:140px; filter:invert(1); }
+  .back-link { color:#b3b0a9; font-size:13px; text-decoration:none; }
+  .back-link span { color:#d1ad70; margin-left:6px; }
+  main { width:min(1140px,calc(100% - 48px)); margin:0 auto; padding:76px 0 90px; display:grid; grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr); gap:70px; align-items:start; }
+  .intro { padding-top:55px; }
+  .eyebrow, .result-kicker { color:#c6a66f; letter-spacing:.16em; font-size:11px; font-weight:500; }
+  h1 { margin:20px 0; font:600 clamp(48px,5.4vw,74px)/.98 'Onest',sans-serif; letter-spacing:-.065em; }
+  h1 span { color:#c9a96f; }
+  .intro-copy { max-width:360px; color:#aaa9a4; font-size:17px; line-height:1.55; }
+  .social-links { display:grid; gap:10px; margin-top:34px; }
+  .social-links a { min-height:52px; display:flex; align-items:center; gap:12px; padding:0 16px; border:1px solid #ffffff24; border-radius:14px; color:#f7f5ef; text-decoration:none; font-size:14px; transition:border-color .2s,background .2s; }
+  .social-links a:hover { border-color:#c6a66f; background:#ffffff08; }
+  .social-links a > span:last-child { margin-left:auto; color:#c6a66f; }
+  .social-icon { width:25px; height:25px; display:grid; place-items:center; border-radius:8px; background:#ffffff12; color:#d5b87f; font-size:13px; font-weight:600; }
+  .follow-check { display:flex; align-items:flex-start; gap:10px; margin-top:22px; color:#d2d0c8; font-size:13px; line-height:1.45; cursor:pointer; }
+  .follow-check input, .data-consent input { width:16px; height:16px; margin:1px 0 0; flex:0 0 auto; accent-color:#c6a66f; }
+  .follow-note { margin:9px 0 0 26px; color:#777872; font-size:11px; line-height:1.45; }
+  .game-card { padding:30px; border:1px solid #ffffff17; border-radius:26px; background:linear-gradient(150deg,#1d1e20,#18191b 65%); box-shadow:0 30px 90px #0005; }
+  .card-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .card-top .eyebrow { margin:0 0 8px; }
+  h2 { margin:0; font:600 25px/1.15 'Onest',sans-serif; letter-spacing:-.04em; }
+  .live-pill { display:flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #c6a66f44; border-radius:999px; color:#c6a66f; white-space:nowrap; font-size:9px; letter-spacing:.1em; }
+  .live-pill i { width:5px; height:5px; }
+  .turntable { position:relative; isolation:isolate; width:min(100%,430px); aspect-ratio:1; margin:24px auto 0; border:1px solid #514733; border-radius:25px; background:radial-gradient(ellipse at 32% 26%,#302c24,#171819 68%,#24221d); box-shadow:0 20px 45px #0009,inset 0 0 0 5px #ffffff08; }
+  .turntable::before { content:""; position:absolute; inset:8px; border:1px solid #ffffff0d; border-radius:18px; pointer-events:none; }
+  .turntable-brand, .turntable-speed { position:absolute; z-index:4; bottom:9px; color:#969083; font-size:8px; letter-spacing:.13em; }
+  .turntable-brand { left:16px; }
+  .turntable-brand span { margin-left:6px; color:#706d64; }
+  .turntable-speed { right:16px; display:flex; align-items:center; gap:6px; }
+  .turntable-speed i { width:6px; height:6px; border-radius:50%; background:#827c69; transition:box-shadow .3s,background .3s; }
+  .turntable.is-playing .turntable-speed i { background:#d8b875; box-shadow:0 0 9px #d8b875; }
+  .wheel-stage { position:absolute; top:50%; left:50%; width:min(calc(100% - 44px),378px); aspect-ratio:1; margin:0; padding:10px; border-radius:50%; background:radial-gradient(circle,#f0ddae 0,#bb9855 72%,#533e21 100%); box-shadow:0 12px 30px #0009,inset 0 0 0 1px #ffefc766; transform:translate(-50%,-50%); }
+  .record { width:100%; height:100%; display:block; border-radius:50%; transform:rotate(0deg); transition:transform 5.1s cubic-bezier(.08,.72,.08,1); filter:drop-shadow(0 8px 11px #0008); }
+  .segment-label { fill:#fff8e9; font:600 9px 'Onest',sans-serif; paint-order:stroke; stroke:#27221a99; stroke-width:2px; stroke-linejoin:round; }
+  .segment-label-bonus { fill:#fff2c9; font-size:8px; }
+  .tonearm { position:absolute; z-index:3; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; filter:drop-shadow(0 3px 3px #0009); }
+  .tonearm-arm { transform-box:view-box; transform-origin:358px 42px; transform:rotate(5deg); transition:transform .65s cubic-bezier(.2,.8,.2,1); }
+  .turntable.is-playing .tonearm-arm { transform:rotate(0deg); }
+  .color-key { max-width:470px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px auto 0; }
+  .color-key-item { min-height:32px; display:flex; align-items:center; gap:7px; padding:0 11px; border:1px solid #ffffff17; border-radius:999px; color:#c5c2ba; font-size:11px; white-space:nowrap; }
+  .color-key-item i { width:9px; height:9px; flex:0 0 auto; border-radius:50%; background:var(--service-color); }
+  .bonus-key i { background:#d5b875; box-shadow:0 0 8px #d5b87588; }
+  .spin-controls { max-width:400px; margin:21px auto 0; text-align:center; }
+  .spin-controls p { margin:0 0 12px; color:#8e8d87; font-size:12px; }
+  .spin-controls .button { min-height:60px; font-size:14px; touch-action:manipulation; }
+  .button { min-height:49px; display:flex; align-items:center; justify-content:center; gap:11px; width:100%; border:0; border-radius:11px; padding:0 16px; font:600 13px 'Jost',sans-serif; text-decoration:none; cursor:pointer; transition:transform .2s,opacity .2s,box-shadow .2s; }
+  .button:hover:not(:disabled) { transform:translateY(-1px); }
+  .button:disabled { cursor:not-allowed; opacity:.42; }
+  .button-gold { background:linear-gradient(100deg,#dfc48d,#b38a4d); color:#1b1915; box-shadow:0 7px 20px #c6a66f25; letter-spacing:.1em; }
+  .button-light { background:#eee9dd; color:#1c1c1c; }
+  .next-player-button { max-width:430px; margin:14px auto 0; border:1px solid #c6a66f66; background:#c6a66f16; color:#e4cc98; }
+  .play-icon { font-size:10px; }
+  .result-panel { margin-top:24px; padding:23px 20px 19px; border:1px solid #c6a66f66; border-radius:18px; background:radial-gradient(ellipse at 50% 0,#c6a66f18,transparent 70%),#151617; text-align:center; animation:reveal .45s ease-out both; }
+  .result-kicker { margin:0 0 10px; }
+  .result-service { margin:0; color:#eee8dc; font:600 20px 'Onest',sans-serif; }
+  .result-discount { display:block; margin:4px 0 2px; color:#d8b875; font:600 clamp(72px,10vw,106px)/.95 'Onest',sans-serif; letter-spacing:-.07em; text-shadow:0 8px 40px #d8b87525; }
+  .result-copy { margin:0 auto 21px; color:#a5a49d; font-size:13px; }
+  .voucher-code-row { display:flex; flex-direction:column; gap:5px; width:max-content; max-width:100%; margin:0 auto 20px; padding:9px 16px; border:1px dashed #c6a66f66; border-radius:10px; color:#9b998f; font-size:9px; }
+  .voucher-code-row code { color:#e4cc98; font:600 16px 'Onest',sans-serif; letter-spacing:.12em; }
+  .claim-form { max-width:430px; margin:0 auto; padding-top:18px; border-top:1px solid #ffffff16; text-align:left; }
+  .form-heading { display:flex; align-items:center; gap:11px; margin-bottom:13px; }
+  .step-number { width:27px; height:27px; display:grid; place-items:center; border:1px solid #c6a66f55; border-radius:50%; color:#d8b875; font:500 11px 'Onest',sans-serif; }
+  .form-heading strong, .form-heading small { display:block; }
+  .form-heading strong { color:#ede9e0; font:500 14px 'Onest',sans-serif; }
+  .form-heading small { margin-top:3px; color:#777872; font-size:10px; }
+  .claim-form > label:not(.data-consent), .name-row label { display:block; margin:10px 0; color:#bcbab3; font-size:11px; }
+  .claim-form input:not([type="checkbox"]) { display:block; width:100%; height:43px; margin-top:6px; padding:0 12px; border:1px solid #ffffff22; border-radius:9px; outline:none; background:#101112; color:#f5f2ea; font:400 12px 'Jost',sans-serif; }
+  .claim-form input:not([type="checkbox"]):focus { border-color:#c6a66f; box-shadow:0 0 0 3px #c6a66f20; }
+  .claim-form select { display:block; width:100%; height:43px; margin-top:6px; padding:0 12px; border:1px solid #ffffff22; border-radius:9px; background:#101112; color:#f5f2ea; font:400 12px 'Jost',sans-serif; }
+  .claim-form input::placeholder { color:#686a68; }
+  .name-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .data-consent { display:flex; align-items:flex-start; gap:8px; margin:13px 0; color:#90908a; font-size:10px; line-height:1.45; }
+  .data-consent a { color:#d1b276; text-underline-offset:2px; }
+  .local-note { margin:9px 0 0; color:#73746f; text-align:center; font-size:9px; line-height:1.45; }
+  .submission-status { margin:12px 0 0; padding:10px 12px; border:1px solid #a87c55; border-radius:9px; background:#a87c5515; color:#e4c39f; font-size:11px; line-height:1.5; }
+  footer { max-width:1140px; margin:0 auto; padding:19px 0 28px; border-top:1px solid #ffffff12; display:flex; justify-content:space-between; color:#777872; font-size:11px; }
+  [hidden] { display:none !important; }
+  @keyframes reveal { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+  @media(max-width:900px) { main { grid-template-columns:1fr; gap:34px; padding-top:38px; } .intro { padding-top:0; } .intro-copy { max-width:560px; } .social-links { grid-template-columns:1fr 1fr; max-width:620px; } .game-card { max-width:760px; width:100%; justify-self:center; } footer { width:calc(100% - 48px); } }
+  @media(max-width:620px) { .demo-banner { font-size:9px; } .topbar { height:64px; padding:0 20px; } .brand img { width:124px; } main { width:calc(100% - 32px); padding:32px 0 54px; gap:27px; } h1 { font-size:52px; } .intro-copy { font-size:15px; } .social-links { grid-template-columns:1fr; margin-top:22px; } .game-card { padding:21px 16px; border-radius:21px; } h2 { font-size:21px; } .live-pill { font-size:8px; padding:6px 8px; } .wheel-stage { width:min(calc(100% - 38px),350px); margin:0; } .spin-controls { margin-top:18px; } .result-panel { padding:20px 14px 16px; } .name-row { gap:8px; } .name-row label { font-size:10px; } .claim-form input:not([type="checkbox"]) { padding:0 9px; } footer { width:calc(100% - 32px); padding-top:16px; font-size:9px; } }
+  @media(min-width:700px) and (max-width:900px) and (orientation:portrait) { main { padding-top:18px; gap:18px; } .intro { padding-top:0; } h1 { margin:8px 0; font-size:44px; } .intro-copy { margin:0; font-size:13px; line-height:1.4; } .social-links { max-width:none; margin-top:10px; grid-template-columns:1fr; } .social-links a { min-height:46px; } .follow-check { margin-top:9px; } .follow-note { display:none; } .game-card { padding:18px; } .card-top .eyebrow { margin-bottom:5px; } h2 { font-size:20px; } .wheel-stage { width:min(calc(100% - 38px),320px); margin:0; } .spin-controls { margin-top:12px; } }
+  @media(min-width:700px) and (max-width:1100px) and (orientation:landscape) { main { width:calc(100% - 40px); grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr); gap:26px; padding:27px 0 48px; } .intro { padding-top:47px; } .intro-copy { font-size:14px; } .social-links { grid-template-columns:1fr; margin-top:19px; } .game-card { padding:22px; } .wheel-stage { width:min(calc(100% - 44px),360px); margin:0; } .card-top { align-items:center; } h2 { font-size:22px; } }
+  @media(prefers-reduced-motion:reduce) { .button, .record, .tonearm-arm, .turntable-speed i, .result-panel { transition:none; animation:none; } }
+</style>
