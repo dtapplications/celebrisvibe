@@ -11,26 +11,26 @@ const web3FormsKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
 const isLocalPreview = !web3FormsKey;
 
 const services = [
-  { id: 'dj', label: 'DJ', shortLabel: 'DJ', color: '#b28a50' },
-  { id: 'photobooth', label: 'Фотобудка', shortLabel: 'ФОТО', color: '#94745f' },
-  { id: 'lighting', label: 'Осветление', shortLabel: 'СВЕТ', color: '#78817c' },
-  { id: 'platform', label: '360 платформа', shortLabel: '360', color: '#7c7188' },
+  { id: 'dj', label: 'DJ', icon: 'dj', color: '#b28a50' },
+  { id: 'photobooth', label: 'Фотобудка', icon: 'photobooth', color: '#94745f' },
+  { id: 'lighting', label: 'Осветление', icon: 'lighting', color: '#78817c' },
+  { id: 'platform', label: '360 платформа', icon: 'platform', color: '#7c7188' },
 ];
 
 const wheelOptions = [
-  { id: 'dj-10', service: services[0].label, shortService: services[0].shortLabel, percent: 10, weight: 200_000, color: services[0].color },
-  { id: 'photobooth-5', service: services[1].label, shortService: services[1].shortLabel, percent: 5, weight: 37_500, color: services[1].color },
-  { id: 'lighting-10', service: services[2].label, shortService: services[2].shortLabel, percent: 10, weight: 200_000, color: services[2].color },
-  { id: 'platform-15', service: services[3].label, shortService: services[3].shortLabel, percent: 15, weight: 12_250, color: services[3].color },
-  { id: 'dj-5', service: services[0].label, shortService: services[0].shortLabel, percent: 5, weight: 37_500, color: services[0].color },
-  { id: 'photobooth-10', service: services[1].label, shortService: services[1].shortLabel, percent: 10, weight: 200_000, color: services[1].color },
-  { id: 'lighting-15', service: services[2].label, shortService: services[2].shortLabel, percent: 15, weight: 12_250, color: services[2].color },
-  { id: 'platform-10', service: services[3].label, shortService: services[3].shortLabel, percent: 10, weight: 200_000, color: services[3].color },
-  { id: 'dj-15', service: services[0].label, shortService: services[0].shortLabel, percent: 15, weight: 12_250, color: services[0].color },
-  { id: 'photobooth-15', service: services[1].label, shortService: services[1].shortLabel, percent: 15, weight: 12_250, color: services[1].color },
-  { id: 'lighting-5', service: services[2].label, shortService: services[2].shortLabel, percent: 5, weight: 37_500, color: services[2].color },
-  { id: 'platform-5', service: services[3].label, shortService: services[3].shortLabel, percent: 5, weight: 37_500, color: services[3].color },
-  { id: 'grand-prize', service: 'Услуга по избор', shortService: 'БОНУС', percent: 50, weight: 1_000, color: '#d5b875', grandPrize: true },
+  { id: 'dj-10', service: services[0].label, icon: services[0].icon, percent: 10, weight: 200_000, color: services[0].color },
+  { id: 'photobooth-5', service: services[1].label, icon: services[1].icon, percent: 5, weight: 37_500, color: services[1].color },
+  { id: 'lighting-10', service: services[2].label, icon: services[2].icon, percent: 10, weight: 200_000, color: services[2].color },
+  { id: 'platform-15', service: services[3].label, icon: services[3].icon, percent: 15, weight: 12_250, color: services[3].color },
+  { id: 'dj-5', service: services[0].label, icon: services[0].icon, percent: 5, weight: 37_500, color: services[0].color },
+  { id: 'photobooth-10', service: services[1].label, icon: services[1].icon, percent: 10, weight: 200_000, color: services[1].color },
+  { id: 'lighting-15', service: services[2].label, icon: services[2].icon, percent: 15, weight: 12_250, color: services[2].color },
+  { id: 'platform-10', service: services[3].label, icon: services[3].icon, percent: 10, weight: 200_000, color: services[3].color },
+  { id: 'dj-15', service: services[0].label, icon: services[0].icon, percent: 15, weight: 12_250, color: services[0].color },
+  { id: 'photobooth-15', service: services[1].label, icon: services[1].icon, percent: 15, weight: 12_250, color: services[1].color },
+  { id: 'lighting-5', service: services[2].label, icon: services[2].icon, percent: 5, weight: 37_500, color: services[2].color },
+  { id: 'platform-5', service: services[3].label, icon: services[3].icon, percent: 5, weight: 37_500, color: services[3].color },
+  { id: 'grand-prize', service: 'Услуга по избор', icon: 'bonus', percent: 50, weight: 1_000, color: '#d5b875', grandPrize: true },
 ];
 
 const sectorSweep = 360 / wheelOptions.length;
@@ -47,21 +47,14 @@ const wheelSegments = wheelOptions.map((option, index) => {
   const innerEnd = point(83, end);
   const innerStart = point(83, start);
   const mid = start + sectorSweep / 2;
-  const labelPoint = point(135, mid);
-  const label = option.grandPrize
-    ? `${option.percent}% ${option.shortService}`
-    : `${option.shortService} ${option.percent}%`;
-  let textAngle = mid + 90;
-  if (textAngle > 90 && textAngle < 270) textAngle += 180;
+  const iconPoint = point(135, mid);
   return {
     ...option,
     index,
     sweep: sectorSweep,
     path: `M ${outerStart.x} ${outerStart.y} A 188 188 0 0 1 ${outerEnd.x} ${outerEnd.y} L ${innerEnd.x} ${innerEnd.y} A 83 83 0 0 0 ${innerStart.x} ${innerStart.y} Z`,
-    label,
-    labelX: labelPoint.x,
-    labelY: labelPoint.y,
-    labelTransform: `rotate(${textAngle} ${labelPoint.x} ${labelPoint.y})`,
+    iconX: iconPoint.x,
+    iconY: iconPoint.y,
   };
 });
 
@@ -135,14 +128,15 @@ const serializedOptions = JSON.stringify(wheelOptions.map(({ id, service, percen
               />
             ))}
             {wheelSegments.map(segment => (
-              <text
-                x={segment.labelX}
-                y={segment.labelY}
-                transform={segment.labelTransform}
-                text-anchor="middle"
-                dominant-baseline="middle"
-                class={segment.grandPrize ? 'segment-label segment-label-bonus' : 'segment-label'}
-              >{segment.label}</text>
+              <use
+                href={`#icon-${segment.icon}`}
+                x={segment.iconX - 12}
+                y={segment.iconY - 12}
+                width="24"
+                height="24"
+                class={segment.grandPrize ? 'segment-icon segment-icon-bonus' : 'segment-icon'}
+                aria-hidden="true"
+              />
             ))}
             <circle cx="200" cy="200" r="80" fill="#191a1b" />
             <circle cx="200" cy="200" r="75" fill="#e7dfca" />
@@ -169,15 +163,51 @@ const serializedOptions = JSON.stringify(wheelOptions.map(({ id, service, percen
         <div class="turntable-speed"><i></i> 33⅓ RPM</div>
       </div>
 
+      <svg class="icon-sprite" aria-hidden="true" focusable="false">
+        <defs>
+          <symbol id="icon-dj" viewBox="0 0 24 24">
+            <path d="M14 4v11.5a3 3 0 1 1-2-2.83V7l8-2v10.5a3 3 0 1 1-2-2.83V4.5z" />
+          </symbol>
+          <symbol id="icon-photobooth" viewBox="0 0 24 24">
+            <rect x="3" y="6" width="18" height="14" rx="2" />
+            <path d="m8 6 1.5-2h5L16 6" />
+            <circle cx="12" cy="13" r="3.5" />
+          </symbol>
+          <symbol id="icon-lighting" viewBox="0 0 24 24">
+            <path d="M7 4h10l3 5H4z" />
+            <path d="M8 9v5l-2 5h12l-2-5V9" />
+            <path d="M10 19v2h4v-2" />
+          </symbol>
+          <symbol id="icon-platform" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M19.5 9A8 8 0 0 0 6 5.5L4 8" />
+            <path d="M4 5v3h3" />
+            <path d="M4.5 15A8 8 0 0 0 18 18.5l2-2" />
+            <path d="M20 19v-3h-3" />
+          </symbol>
+          <symbol id="icon-bonus" viewBox="0 0 24 24">
+            <path d="m12 3 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9z" />
+          </symbol>
+        </defs>
+      </svg>
+
       <div class="color-key" aria-label="Цветове на секторите">
         {services.map(service => (
-          <span class="color-key-item"><i style={`--service-color:${service.color}`}></i>{service.label}</span>
+          <span class="color-key-item">
+            <svg class="color-key-icon" viewBox="0 0 24 24" aria-hidden="true" style={`--service-color:${service.color}`}>
+              <use href={`#icon-${service.icon}`} />
+            </svg>
+            {service.label}
+          </span>
         ))}
-        <span class="color-key-item bonus-key"><i></i>Голяма награда</span>
+        <span class="color-key-item bonus-key">
+          <svg class="color-key-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bonus" /></svg>
+          Голяма награда
+        </span>
       </div>
 
       <div class="spin-controls">
-        <p>Цветът показва услугата. Секторите са равни по размер, а наградата се определя от правилата на промоцията.</p>
+        <p>Иконата и цветът показват услугата. Секторите са равни по размер, а наградата се определя от правилата на промоцията.</p>
         <button id="spin-button" class="button button-gold" type="button" disabled><span class="play-icon">▶</span> ЗАВЪРТИ ЗА ОТСТЪПКА</button>
       </div>
 
@@ -439,15 +469,16 @@ const serializedOptions = JSON.stringify(wheelOptions.map(({ id, service, percen
   .turntable.is-playing .turntable-speed i { background:#d8b875; box-shadow:0 0 9px #d8b875; }
   .wheel-stage { position:absolute; top:50%; left:50%; width:min(calc(100% - 44px),378px); aspect-ratio:1; margin:0; padding:10px; border-radius:50%; background:radial-gradient(circle,#f0ddae 0,#bb9855 72%,#533e21 100%); box-shadow:0 12px 30px #0009,inset 0 0 0 1px #ffefc766; transform:translate(-50%,-50%); }
   .record { width:100%; height:100%; display:block; border-radius:50%; transform:rotate(0deg); transition:transform 5.1s cubic-bezier(.08,.72,.08,1); filter:drop-shadow(0 8px 11px #0008); }
-  .segment-label { fill:#fff8e9; font:600 9px 'Onest',sans-serif; paint-order:stroke; stroke:#27221a99; stroke-width:2px; stroke-linejoin:round; }
-  .segment-label-bonus { fill:#fff2c9; font-size:8px; }
+  .icon-sprite { position:absolute; width:0; height:0; overflow:hidden; }
+  .segment-icon { color:#fff5df; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 2px #15110a99); }
+  .segment-icon-bonus { color:#fff0bb; stroke-width:1.9; }
   .tonearm { position:absolute; z-index:3; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; filter:drop-shadow(0 3px 3px #0009); }
   .tonearm-arm { transform-box:view-box; transform-origin:358px 42px; transform:rotate(5deg); transition:transform .65s cubic-bezier(.2,.8,.2,1); }
   .turntable.is-playing .tonearm-arm { transform:rotate(0deg); }
   .color-key { max-width:470px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px auto 0; }
   .color-key-item { min-height:32px; display:flex; align-items:center; gap:7px; padding:0 11px; border:1px solid #ffffff17; border-radius:999px; color:#c5c2ba; font-size:11px; white-space:nowrap; }
-  .color-key-item i { width:9px; height:9px; flex:0 0 auto; border-radius:50%; background:var(--service-color); }
-  .bonus-key i { background:#d5b875; box-shadow:0 0 8px #d5b87588; }
+  .color-key-icon { width:15px; height:15px; flex:0 0 auto; fill:none; stroke:var(--service-color,#d5b875); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bonus-key { --service-color:#d5b875; }
   .spin-controls { max-width:400px; margin:21px auto 0; text-align:center; }
   .spin-controls p { margin:0 0 12px; color:#8e8d87; font-size:12px; }
   .spin-controls .button { min-height:60px; font-size:14px; touch-action:manipulation; }

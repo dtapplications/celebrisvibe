@@ -169,16 +169,21 @@ test.describe('pages', () => {
 });
 
 test.describe('spin to win demo', () => {
-  test('shows equal-size vinyl sectors, a tonearm and a color key without the odds panel', async ({ page }) => {
+  test('shows equal-size vinyl sectors with service icons and a full-label key', async ({ page }) => {
     await page.goto('/360-prototype/spin/');
     const sectors = page.locator('.prize-segment');
     await expect(sectors).toHaveCount(13);
     const sweepAngles = await sectors.evaluateAll(elements => elements.map(element => element.getAttribute('data-sweep')));
     expect(new Set(sweepAngles).size).toBe(1);
+    await expect(page.locator('#wheel .segment-icon')).toHaveCount(13);
+    await expect(page.locator('#wheel .segment-label')).toHaveCount(0);
     await expect(page.locator('.tonearm')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Към сайта' })).toHaveAttribute('href', '/');
     const colorKey = page.locator('.color-key');
     await expect(colorKey.locator('.color-key-item')).toHaveCount(5);
+    await expect(colorKey.locator('.color-key-icon')).toHaveCount(5);
+    await expect(colorKey).toContainText('Осветление');
+    await expect(colorKey).toContainText('360 платформа');
     await expect(colorKey).toContainText('Фотобудка');
     await expect(colorKey).toContainText('Голяма награда');
     await expect(page.locator('.odds')).toHaveCount(0);
